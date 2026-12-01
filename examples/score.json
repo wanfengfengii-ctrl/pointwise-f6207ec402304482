@@ -1,0 +1,8 @@
+{
+  "draft": "D1",
+  "revision": "R1",
+  "seats": {
+    "A": {"shift": 2, "keys": {"4": 58, "6": 60}},
+    "B": {"shift": -5, "keys": {"9": 65}}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": {
+    "open": {"lesson": "audition-source", "revision": "R1", "seats": ["A", "B"]},
+    "actions": [
+      {"lesson": "audition-source", "request": "D1", "seat": "A", "key": 4, "action": "press"},
+      {"lesson": "audition-source", "request": "D2", "seat": "A", "key": 6, "action": "press"},
+      {"lesson": "audition-source", "request": "T1", "seat": "A", "key": 4, "action": "release", "press": "D1"},
+      {"lesson": "audition-source", "request": "T2", "seat": "A", "key": 6, "action": "release", "press": "D2"}
+    ],
+    "close": {"lesson": "audition-source", "request": "source-finish"}
+  },
+  "target": {
+    "open": {"lesson": "audition-target", "revision": "R1", "seats": ["A", "B"]},
+    "actions": [
+      {"lesson": "audition-target", "request": "A1", "seat": "A", "key": 4, "action": "press"},
+      {"lesson": "audition-target", "request": "A2", "seat": "A", "key": 4, "action": "release", "press": "A1"}
+    ],
+    "close": {"lesson": "audition-target", "request": "target-finish"}
+  }
+}

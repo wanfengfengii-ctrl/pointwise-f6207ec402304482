@@ -1,0 +1,12 @@
+{
+  "open": {"lesson": "evening", "revision": "R1", "seats": ["A", "B"]},
+  "performance": [
+    {"path": "/desk/action", "body": {"lesson": "evening", "seat": "A", "key": 4, "action": "press", "request": "A1"}},
+    {"path": "/desk/action", "body": {"lesson": "evening", "seat": "B", "key": 9, "action": "press", "request": "B1"}},
+    {"path": "/desk/action", "body": {"lesson": "evening", "seat": "A", "key": 4, "action": "release", "press": "A1", "request": "A2"}},
+    {"path": "/piano/pedal", "body": {"lesson": "evening", "action": "down", "request": "P1"}},
+    {"path": "/desk/action", "body": {"lesson": "evening", "seat": "B", "key": 9, "action": "release", "press": "B1", "request": "B2"}},
+    {"path": "/piano/pedal", "body": {"lesson": "evening", "action": "up", "request": "P2"}}
+  ],
+  "close": {"lesson": "evening", "request": "finish"}
+}
