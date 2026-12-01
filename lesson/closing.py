@@ -1,6 +1,7 @@
 from desk.ledger import has_pending
 from lesson.sessions import connect, lesson_gate, mark_closed, require_open
 from piano.admission import read_close_snapshot
+from piano.audition import audition_incomplete
 from review.releases import find_close_receipt, seal_record
 from score.drafts import Problem
 
@@ -14,6 +15,8 @@ def close_lesson(storage, lesson, request):
             require_open(office, lesson)
             if has_pending(office, lesson):
                 raise Problem('pending_actions', 409)
+            if audition_incomplete(storage, lesson):
+                raise Problem('audition_incomplete', 409)
             snapshot = read_close_snapshot(storage, lesson)
             if snapshot.held or snapshot.sustained:
                 raise Problem('piano_sounding', 409)

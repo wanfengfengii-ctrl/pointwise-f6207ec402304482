@@ -2,6 +2,7 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 
 from lesson.sessions import connect, lesson_gate, require_open
+from piano import audition
 from piano.journal import PianoOutcome, find_outcome, next_acceptance_number, record_outcome
 from piano.keys import apply_press, apply_release, has_active_presses, has_key_holders
 from piano.outputs import OutputEvent, append_outputs, read_outputs
@@ -32,14 +33,18 @@ class CloseSnapshot:
     outputs: tuple[OutputEvent, ...]
 
 
-def _apply_remote(db, action):
+def _apply_remote(db, action, acceptance):
     lesson, pitch = action.lesson, action.pitch
     if action.action == 'press':
         sustained = is_sustained(db, lesson, pitch)
-        sounding = sustained or has_key_holders(db, lesson, pitch)
+        demo_sounding = audition.note_sounding(db, lesson, pitch)
+        sounding = sustained or has_key_holders(db, lesson, pitch) or demo_sounding
+        takeover = demo_sounding and audition.takeover_note(db, lesson, pitch, action.request, acceptance)
         apply_press(db, lesson, action.request, action.seat, action.key, pitch)
         if sustained:
             clear_sustain(db, lesson, pitch)
+        if takeover and audition.policy_for(db, lesson) == 'reattack':
+            return [(pitch, 'off'), (pitch, 'on')], None
         return ([] if sounding else [(pitch, 'on')]), None
     if not apply_release(db, lesson, action.press, action.seat, action.key, pitch):
         return [], 'press_not_active'
@@ -60,7 +65,7 @@ def _admit(storage, action, apply):
         with connect(storage.office) as office:
             require_open(office, lesson)
         acceptance = next_acceptance_number(piano, lesson)
-        changes, error = apply(piano, action)
+        changes, error = apply(piano, action, acceptance)
         numbers = append_outputs(piano, lesson, acceptance, action.source, action.request, changes)
         status = 'rejected' if error else 'applied'
         return record_outcome(piano, PianoOutcome(
@@ -72,7 +77,7 @@ def admit_remote(storage, action):
     return _admit(storage, action, _apply_remote)
 
 
-def _apply_local_pedal(db, action):
+def _apply_local_pedal(db, action, acceptance):
     released = apply_pedal(db, action.lesson, action.action)
     return [(pitch, 'off') for pitch in released], None
 

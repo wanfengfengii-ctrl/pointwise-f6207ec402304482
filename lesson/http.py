@@ -17,8 +17,8 @@ from lesson import sessions
 from lesson.closing import close_lesson
 from lesson.opening import open_lesson
 from lesson.sessions import Storage, connect, lesson_gate
-from piano import journal, keys, outputs, pedal
-from piano.http import handle_pedal, handle_remote_action
+from piano import audition, journal, keys, outputs, pedal
+from piano.http import handle_audition, handle_pedal, handle_remote_action
 from review import releases
 from review.http import handle_read
 from score import drafts, revisions
@@ -36,7 +36,7 @@ def initialize_directory(directory):
     storage = Storage(directory)
     schemas = (
         (storage.office, (drafts, revisions, sessions, ledger, releases)),
-        (storage.piano, (keys, pedal, journal, outputs)),
+        (storage.piano, (keys, pedal, journal, outputs, audition)),
     )
     for path, owners in schemas:
         script = '\n'.join(owner.SCHEMA for owner in owners)
@@ -188,6 +188,7 @@ class LiveClass:
         routes = {
             '/internal/action': partial(handle_remote_action, self.storage),
             '/piano/pedal': partial(handle_pedal, self.storage),
+            '/piano/audition': partial(handle_audition, self.storage),
         }
         self.piano = Listener(routes, self.requested_piano_port, self.token)
 

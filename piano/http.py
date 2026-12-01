@@ -1,4 +1,5 @@
 from piano.admission import PianoAction, admit_pedal, admit_remote
+from piano import audition
 from score.drafts import Problem, fields, identifier, input_key, integer
 from score.transpose import HIGHEST_PITCH, LOWEST_PITCH
 
@@ -30,3 +31,7 @@ def handle_pedal(storage, body):
         raise Problem('invalid_action')
     intent = PianoAction(identifier(body['lesson']), identifier(body['request']), 'pedal', action)
     return 200, admit_pedal(storage, intent).public()
+
+
+def handle_audition(storage, body):
+    return audition.handle_audition(storage, body)

@@ -57,9 +57,13 @@ def find_outcome(db, lesson, source, request):
 
 
 def next_acceptance_number(db, lesson):
-    return db.execute('''
-        SELECT COALESCE(MAX(acceptance), 0) + 1 FROM piano_outcomes WHERE lesson = ?
+    desk = db.execute('''
+        SELECT COALESCE(MAX(acceptance), 0) FROM piano_outcomes WHERE lesson = ?
     ''', (lesson,)).fetchone()[0]
+    audition = db.execute('''
+        SELECT COALESCE(MAX(acceptance), 0) FROM audition_requests WHERE lesson = ?
+    ''', (lesson,)).fetchone()[0]
+    return max(desk, audition) + 1
 
 
 def record_outcome(db, outcome):

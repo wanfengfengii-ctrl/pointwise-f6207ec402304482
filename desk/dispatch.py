@@ -48,7 +48,7 @@ def _verified_outcome(message, reply):
     numbers = outcome.get('output_ids')
     if type(acceptance) is not int or acceptance < 1:
         return None
-    if not isinstance(numbers, list) or len(numbers) > 1 or any(type(n) is not int or n < 1 for n in numbers):
+    if not isinstance(numbers, list) or len(numbers) > 2 or any(type(n) is not int or n < 1 for n in numbers):
         return None
     common = {'lesson', 'source', 'request', 'status', 'acceptance', 'output_ids'}
     if outcome.get('status') == 'applied' and set(outcome) == common:
